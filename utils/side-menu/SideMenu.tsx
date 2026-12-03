@@ -54,6 +54,14 @@ export default async function SideMenu() {
         </Card>
       )}
 
+      <Card title="Заказы">
+        <div>
+          <Link className="btn btn-dark d-block text-start mb-1" href={`/orders`}>
+            Заказы
+          </Link>
+        </div>
+      </Card>
+
       <Card title="">
         <div>
           <Link className="btn btn-dark d-block text-start mb-1" href={`/`}>
