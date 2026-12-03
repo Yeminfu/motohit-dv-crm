@@ -5,7 +5,28 @@ export default async function Page() {
   const res = await getOrders()
   return <>
     <AuthedLayout title={"Заказы"}>
-      <pre>{JSON.stringify(res, null, 2)}</pre>
+      <table className="table table-sm w-auto table-bordered ">
+        <thead>
+          <tr>
+            <th>Номер заказа</th>
+            <th>Клиент</th>
+            <th>Создано</th>
+          </tr>
+        </thead>
+        <tbody>
+          {res.map(order => <tr>
+            <td>{order.id}</td>
+            <td>
+              <p style={{ whiteSpace: "pre-line" }}>
+                {order.text}
+              </p>
+
+            </td>
+            <td>{order.created_at.getTime()}</td>
+          </tr>)}
+        </tbody>
+      </table>
+      {/* <pre>{JSON.stringify(res, null, 2)}</pre> */}
     </AuthedLayout>
   </>
 }
