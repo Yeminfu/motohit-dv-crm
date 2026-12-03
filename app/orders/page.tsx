@@ -2,27 +2,47 @@ import dbWorker from "@/db/dbWorker2";
 import AuthedLayout from "@/utils/authedLayout";
 
 export default async function Page() {
-    const res = await getOrders()
-    return <>
-        <AuthedLayout title={"Заказы"}>
-            <pre>{JSON.stringify(res, null, 2)}</pre>
-        </AuthedLayout>
-    </>
+  const res = await getOrders()
+  return <>
+    <AuthedLayout title={"Заказы"}>
+      <pre>{JSON.stringify(res, null, 2)}</pre>
+    </AuthedLayout>
+  </>
 }
 
 async function getOrders(): Promise<{
-    id: number
-    text: string
-    created_at: Date
+  id: number
+  text: string
+  created_at: Date
 }[]> {
-    const sql = `
+  const sql = `
       select
         id,
         text,
         created_at
       from motohit_dv.orders
     `;
-    const result = await dbWorker(sql, []);
-    return result;
-    console.log({ result });
+  const { result } = await dbWorker(sql, []);
+  return result;
+}
+
+async function getOrderLines(idOrder: number): Promise<{
+  id: number
+  text: string
+  created_at: Date
+}[]> {
+  const sql = `
+    select
+      ol.count,
+      prod.product_name,
+      prod.price,
+      ol.count * prod.sum as summ 
+    from motohit_dv.ordersLine as ol
+      inner join motohit_dv.products as prod on prod.id = ol.idProduct
+    where
+      ol.idOrder = ?
+    ;
+  `;
+  const { result } = await dbWorker(sql, [idOrder]);
+  return result;
 }
