@@ -1,5 +1,6 @@
 import dbWorker from "@/db/dbWorker2";
 import AuthedLayout from "@/utils/authedLayout";
+import dayjs from "dayjs";
 
 export default async function Page() {
   const res = await getOrders()
@@ -22,7 +23,7 @@ export default async function Page() {
                 {order.text}
               </p>
             </td>
-            <td>{order.created_at.getTime()}</td>
+            <td>{dayjs(order.created_at).format("DD-MM-YYYY HH:mm")}</td>
             <td>
               {(async () => {
                 const orderLines = await getOrderLines(order.id);
