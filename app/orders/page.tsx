@@ -5,24 +5,49 @@ export default async function Page() {
   const res = await getOrders()
   return <>
     <AuthedLayout title={"Заказы"}>
-      <table className="table table-sm w-auto table-bordered ">
+      <table className="table table-sm w-auto table-bordered table-striped">
         <thead>
           <tr>
             <th>Номер заказа</th>
             <th>Клиент</th>
             <th>Создано</th>
+            <th>Товары</th>
           </tr>
         </thead>
         <tbody>
           {res.map(order => <tr>
-            <td>{order.id}</td>
+            <td># {order.id}</td>
             <td>
               <p style={{ whiteSpace: "pre-line" }}>
                 {order.text}
               </p>
-
             </td>
             <td>{order.created_at.getTime()}</td>
+            <td>
+              {(async () => {
+                const orderLines = await getOrderLines(order.id);
+                return <>
+                  <table className="table table-sm w-auto table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Наименование</th>
+                        <th>Цена</th>
+                        <th>Количество</th>
+                        <th>Сумма</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orderLines.map(orderLine => <tr>
+                        <td>{orderLine.product_name}</td>
+                        <td>{orderLine.price}</td>
+                        <td>{orderLine.count}</td>
+                        <td>{orderLine.summ}</td>
+                      </tr>)}
+                    </tbody>
+                  </table>
+                </>
+              })()}
+            </td>
           </tr>)}
         </tbody>
       </table>
@@ -48,16 +73,17 @@ async function getOrders(): Promise<{
 }
 
 async function getOrderLines(idOrder: number): Promise<{
-  id: number
-  text: string
-  created_at: Date
+  count: number
+  product_name: string
+  price: number
+  summ: number
 }[]> {
   const sql = `
     select
       ol.count,
       prod.product_name,
       prod.price,
-      ol.count * prod.sum as summ 
+      ol.count * prod.price as summ 
     from motohit_dv.ordersLine as ol
       inner join motohit_dv.products as prod on prod.id = ol.idProduct
     where
