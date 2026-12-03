@@ -67,6 +67,7 @@ async function getOrders(): Promise<{
         text,
         created_at
       from motohit_dv.orders
+      order by id desc;
     `;
   const { result } = await dbWorker(sql, []);
   return result;
